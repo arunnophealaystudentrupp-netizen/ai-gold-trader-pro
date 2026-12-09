@@ -1446,6 +1446,53 @@ User Notes: ${userCustomPrompt || 'Personal MT5 & Futures Gold setup check'}`;
             drawAIChart();
             startPriceTicker();
         };
+   <div class="mb-3">
+    <label for="live-price-input" class="block text-xs font-medium text-amber-300 mb-1">
+        តម្លៃ Live XAU/USD ពិត (TradingView / MT5):
+    </label>
+    <div class="flex gap-2">
+        <input id="live-price-input" type="number" step="0.01" placeholder="ឧ. 3812.66"
+            class="w-full px-3 py-2 rounded-xl bg-[#0B0E14] border border-amber-500/40 focus:border-amber-400 focus:outline-none text-xs font-mono font-bold text-white placeholder-slate-500">
+        <button type="button" onclick="syncLivePriceToSetup()"
+            class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold whitespace-nowrap cursor-pointer">
+            ប្រើតម្លៃ Live
+        </button>
+    </div>
+</div>
+   let currentLivePrice = 2742.50;
+
+function syncLivePriceToSetup() {
+    const inputEl = document.getElementById('live-price-input');
+    const price = parseFloat(inputEl?.value);
+    if (!isNaN(price) && price > 100) {
+        currentLivePrice = price;
+        const tickerEl = document.getElementById('live-price');
+        if (tickerEl) {
+            tickerEl.textContent = '$' + price.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        // គណនា Entry / SL / TP1 / TP2 ជុំវិញតម្លៃ Live ពិត (ឧទាហរណ៍គំរូ)
+        const entry = price;
+        const sl = price - 9.0;
+        const tp1 = price + 11.5;
+        const tp2 = price + 19.5;
+
+        const fmt = (n) => '$' + n.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        if (document.getElementById('val-entry')) document.getElementById('val-entry').textContent = fmt(entry);
+        if (document.getElementById('val-sl')) document.getElementById('val-sl').textContent = fmt(sl);
+        if (document.getElementById('val-tp1')) document.getElementById('val-tp1').textContent = fmt(tp1);
+        if (document.getElementById('val-tp2')) document.getElementById('val-tp2').textContent = fmt(tp2);
+
+        if (typeof drawAIChart === 'function') drawAIChart();
+        if (typeof calculateAllRisk === 'function') calculateAllRisk();
+    }
+}
     </script>
 </body>
 </html>
